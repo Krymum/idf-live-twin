@@ -75,7 +75,10 @@ export class JourneyStore {
     }
     for (const [id, j] of this.map) {
       const last = tOf(j.calls.at(-1));
-      if (last < now - 600 || now - j.seen > 3600) this.map.delete(id);
+      // Rames reconstruites (rebuild.js) : chaque appel en donne une photo complète. Une rame absente du
+      // dernier appel a été réattribuée ; la garder créerait un fantôme (713 « métros » au lieu de ~200).
+      if (j.rebuilt && j.seen !== now) this.map.delete(id);
+      else if (last < now - 600 || now - j.seen > 3600) this.map.delete(id);
     }
   }
 }

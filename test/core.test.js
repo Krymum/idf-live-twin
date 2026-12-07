@@ -120,3 +120,11 @@ test('le store garde les arrêts passés entre deux appels', () => {
   s.merge(mk([['4', 650]]), 600);
   assert.deepEqual(s.map.get('x').calls.map((x) => x.stop), ['1', '2', '3', '4'], "l'ancien arrêt 5 n'est pas réinjecté");
 });
+
+test('le store remplace les rames reconstruites au lieu de les accumuler', () => {
+  const s = new JourneyStore();
+  const r = (id, t) => ({ id, lineId: 'C01371', rebuilt: true, calls: [{ stop: '1', arr: t, dep: t + 20 }, { stop: '2', arr: t + 120, dep: t + 140 }] });
+  s.merge([r('a', 1000), r('b', 1200)], 900);
+  s.merge([r('a', 1010), r('c', 1210)], 960); // « b » réattribuée sous l'identifiant « c »
+  assert.deepEqual([...s.map.keys()].sort(), ['a', 'c'], 'pas de fantôme « b »');
+});

@@ -44,6 +44,7 @@ export function rebuildRatpJourneys(journeys, ref, memory = {}) {
       rebuilt++;
     }
   }
+  memory.stable = [...next.keys()].filter((id) => prev.has(id)).length; // rames reconnues d'un appel à l'autre
   memory.chains = next;
   memory.rebuilt = rebuilt;
   return keep;

@@ -17,7 +17,7 @@ const CACHE = path.join(ROOT, 'data/cache');
 const LAST_RAW = path.join(CACHE, 'prim-last.json.gz');
 const PORT = +(process.env.PORT ?? 5177);
 const KEY = (process.env.PRIM_API_KEY ?? '').trim();
-const REFRESH = Math.max(60, +(process.env.REFRESH_SECONDS ?? 120)); // 720 appels/jour par défaut (quota PRIM : 1000)
+const REFRESH = Math.max(60, +(process.env.REFRESH_SECONDS ?? 60)); // 1 440 appels/jour par défaut (quota PRIM : 1 500)
 const MODES = new Set((process.env.MODES ?? 'rer,train,metro,tram').split(',').map((s) => s.trim()));
 const FIXTURES = process.env.DATA_SOURCE === 'fixtures' || process.argv.includes('--demo');
 
@@ -56,7 +56,8 @@ async function poll() {
     feed.ok = true; feed.error = null; feed.lastSuccess = Date.now(); feed.journeys = store.map.size;
     stateCache = null;
     const st = ref && buildState(store, ref, { modes: MODES });
-    log(`Flux temps réel : ${journeys.length} trajets reçus, ${store.map.size} en mémoire` +
+    log(`Flux temps réel : ${journeys.length} trajets reçus (dont ${rebuildMemory.rebuilt} rames RATP reconstruites, ` +
+      `${rebuildMemory.stable} reconnues), ${store.map.size} en mémoire` +
       (st ? ` · affichés ${st.journeys.length} · arrêts inconnus ${st.stats.unknownStops}/${st.stats.unknownStops + st.stats.knownStops}` +
         ` · interstations sur voie ${st.stats.segTrack}, en ligne droite ${st.stats.segStraight}` : ''));
   } catch (e) {
@@ -66,7 +67,7 @@ async function poll() {
   stateCache = null; // nouvel ETag : le navigateur récupère trajets et statut du flux
 }
 
-// L'état n'est recalculé qu'après un appel PRIM (ou toutes les 2 min si le flux est en panne, pour faire
+// L'état n'est recalculé qu'après un appel PRIM (ou au bout de 2 min si le flux est en panne, pour faire
 // glisser la fenêtre). Entre deux, le navigateur reçoit un 304 grâce à l'ETag : quelques Mo économisés
 // à chaque rafraîchissement, et aucune reconstruction côté client.
 function getState() {

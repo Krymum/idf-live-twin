@@ -369,6 +369,7 @@ map.on('dragstart', () => { if (S.cine) $('btn-cine').click(); S.follow = false;
 // ---------- Détail d'un train ----------
 function select(id) {
   S.selected = id;
+  if (!id) S.selInfo = null;
   $('detail').hidden = !id;
   if (!id) { S.follow = false; $('d-follow').setAttribute('aria-pressed', false); }
   S.listTick = 0;
@@ -488,6 +489,19 @@ function frame() {
   if (sel && S.follow && !(S.flyingUntil > performance.now())) {
     map.jumpTo({ center: sel.pos, bearing: S.cine ? map.getBearing() + 0.04 : map.getBearing() });
   }
+  // Rames RATP reconstruites : ~20 % changent d'identifiant à chaque appel PRIM. Si le train suivi disparaît,
+  // on reprend la rame de même ligne et même destination qui est au même endroit.
+  if (S.selected && !sel && S.selInfo) {
+    const { l, d, pos } = S.selInfo;
+    let best = null, bd = 400;
+    for (const t of trains) {
+      if (t.item.line.id !== l || t.item.j.d !== d) continue;
+      const m = Math.hypot((t.pos[0] - pos[0]) * 73000, (t.pos[1] - pos[1]) * 111000);
+      if (m < bd) { bd = m; best = t; }
+    }
+    if (best) { S.selected = best.item.j.id; sel = best; S.listTick = 0; }
+  }
+  if (sel) S.selInfo = { l: sel.item.line.id, d: sel.item.j.d, pos: sel.pos };
   if (S.selected && !sel && !S.cine) select(null);
 
   const dim = S.focus.size > 0 || S.query.lines.size > 0;
