@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDF Live Twin</title>
+<meta name="description" content="Jumeau numérique 3D du réseau ferré d'Île-de-France : RER, Transilien, métro et tram en temps réel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="map" aria-label="Carte 3D du réseau"></div>
+
+<div id="loading" class="loading">
+  <div class="loading-dot"></div>
+  <p id="loading-text">Chargement des référentiels IDFM…</p>
+  <small>Le premier lancement télécharge ~50 Mo de données ouvertes, mises en cache ensuite.</small>
+</div>
+
+<aside class="hud" id="hud">
+  <header class="hud-head">
+    <div>
+      <h1>Île-de-France <span>en direct</span></h1>
+      <p class="status" id="status"><i class="dot"></i><span>Connexion…</span></p>
+    </div>
+    <time class="clock" id="clock">--:--:--</time>
+  </header>
+
+  <dl class="stats">
+    <div><dt>Trains en circulation</dt><dd id="s-total">–</dd></div>
+    <div><dt>En retard (&gt; 2 min)</dt><dd id="s-late">–</dd></div>
+    <div><dt>Retard moyen</dt><dd id="s-avg">–</dd></div>
+  </dl>
+
+  <label class="search">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg>
+    <input id="q" type="search" placeholder="RER B, Châtelet, Versailles…" autocomplete="off" spellcheck="false"
+      aria-label="Chercher un train par ligne, gare ou destination" aria-controls="r-list">
+    <kbd title="Raccourci clavier">/</kbd>
+  </label>
+
+  <div class="modes" id="modes" role="group" aria-label="Modes"></div>
+  <div class="seg" id="status-filter" role="group" aria-label="État des trains">
+    <button type="button" data-status="all" aria-pressed="true">Tous</button>
+    <button type="button" data-status="late" aria-pressed="false">En retard</button>
+    <button type="button" data-status="moving" aria-pressed="false">En marche</button>
+    <button type="button" data-status="stopped" aria-pressed="false">À quai</button>
+  </div>
+  <details class="lines-box">
+    <summary>Lignes</summary>
+    <div class="lines" id="lines"></div>
+  </details>
+
+  <section class="results" aria-label="Trains">
+    <header><span id="r-count" aria-live="polite"></span><button type="button" class="link" id="r-clear" hidden>Effacer les filtres</button></header>
+    <ol class="r-list" id="r-list"></ol>
+  </section>
+</aside>
+
+<div class="tools">
+  <button type="button" id="btn-cine" aria-pressed="false" title="Caméra automatique qui suit des trains au hasard">Vue ciné</button>
+  <button type="button" id="btn-3d" aria-pressed="true" title="Basculer vue 3D / vue de dessus">3D</button>
+</div>
+
+<section class="detail" id="detail" hidden aria-live="polite">
+  <header>
+    <span class="badge" id="d-badge"></span>
+    <div class="d-title">
+      <strong id="d-dest"></strong>
+      <small id="d-sub"></small>
+    </div>
+    <button type="button" class="x" id="d-close" aria-label="Fermer">×</button>
+  </header>
+  <p class="d-state" id="d-state"></p>
+  <ol class="d-stops" id="d-stops"></ol>
+  <button type="button" class="follow" id="d-follow" aria-pressed="false">Suivre ce train</button>
+
+</section>
+
+<footer class="timebar">
+  <button type="button" id="t-live" class="live on">Direct</button>
+  <div class="speed" role="group" aria-label="Vitesse">
+    <button type="button" data-speed="1" class="on">×1</button>
+    <button type="button" data-speed="10">×10</button>
+    <button type="button" data-speed="60">×60</button>
+  </div>
+  <label class="slider">
+    <span id="t-label">maintenant</span>
+    <input type="range" id="t-range" min="-15" max="40" step="1" value="0" aria-label="Décalage dans le temps (minutes)">
+  </label>
+</footer>
+
+<script src="/vendor/maplibre-gl.js"></script>
+<script src="/vendor/deck.min.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

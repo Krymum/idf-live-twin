@@ -1,0 +1,21 @@
+{
+  "name": "idf-live-twin",
+  "version": "0.1.0",
+  "description": "Jumeau numérique 3D temps réel du réseau ferré d’Île-de-France",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "demo": "node server/index.js --demo",
+    "sample": "node scripts/capture-sample.js",
+    "test": "node --test test/core.test.js test/real-sample.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "deck.gl": "^8.9.36",
+    "maplibre-gl": "^4.7.1"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
